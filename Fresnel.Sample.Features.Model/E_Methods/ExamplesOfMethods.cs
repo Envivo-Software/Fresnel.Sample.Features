@@ -35,12 +35,29 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         public Guid Id { get; set; }
 
         /// <summary>
+        /// The value set by one of these methods
+        /// </summary>
+        [UI(preferredControl: UiControlType.TextArea)]
+        public string LastExecutionStatement { get; private set; }
+
+        private void SetMethodResult(string methodName, string methodResult = null)
+        {
+            var text = $"{methodName} executed";
+            if (!string.IsNullOrEmpty(methodResult))
+            {
+                text += $" with result {methodResult}";
+            }
+
+            LastExecutionStatement = text;
+        }
+
+        /// <summary>
         /// This method returns no value.
         /// It will invoke without showing a dialog.
         /// </summary>
         public void MethodWithNoReturnValue()
         {
-            Trace.TraceInformation(nameof(MethodWithNoReturnValue));
+            SetMethodResult(nameof(MethodWithNoReturnValue));
         }
 
         /// <summary>
@@ -54,7 +71,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
             DateTime dateTime
         )
         {
-            Trace.TraceInformation(nameof(MethodWithOneParameter));
+            SetMethodResult(nameof(MethodWithOneParameter));
         }
 
         /// <summary>
@@ -169,7 +186,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
             DateTime? aDate
         )
         {
-            return $"{nameof(MethodWithNullableParameters)} executed with the values [{aString}, {anInteger}, {aBoolean}, {aDate}]";
+            var text = nameof(MethodWithNullableParameters);
+            var values = $"[{aString}, {anInteger}, {aBoolean}, {aDate}]";
+            SetMethodResult(text, values);
+            return values;
         }
 
         /// <summary>
@@ -185,7 +205,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
             DateTime? aDate
         )
         {
-            return $"{nameof(MethodWithRequiredParameters)} executed with the values [{aString}, {anInteger}, {aBoolean}, {aDate}]";
+            var text = nameof(MethodWithRequiredParameters);
+            var values = $"[{aString}, {anInteger}, {aBoolean}, {aDate}]";
+            SetMethodResult(text, values);
+            return values;
         }
 
         /// <summary>
@@ -195,7 +218,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// <returns></returns>
         public string? MethodThatReturnsA_String()
         {
-            return "This is a string";
+            var text = nameof(MethodThatReturnsA_String);
+            var value = "This is a string";
+            SetMethodResult(text, value);
+            return value;
         }
 
         /// <summary>
@@ -206,6 +232,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         public ExampleBasicObject MethodThatReturnsAnObject()
         {
             var result = _BasicObjectFactory.Create();
+            SetMethodResult(nameof(MethodThatReturnsAnObject), result.ToString());
             return result;
         }
 
@@ -219,8 +246,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
             var runUntil = DateTime.Now.Add(runFor);
 
             Trace.TraceInformation("Running...");
-            await Task.Delay(5000);
+            await Task.Delay(3000);
 
+            var text = nameof(LongRunningMethod);
+            SetMethodResult(text);
             return nameof(LongRunningMethod);
         }
 
@@ -230,7 +259,12 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// <returns></returns>
         public async Task<string> AsyncMethodWithReturnValue()
         {
-            return await Task.FromResult(nameof(AsyncMethodWithReturnValue));
+            Trace.TraceInformation("Running...");
+            await Task.Delay(3000);
+
+            var text = nameof(AsyncMethodWithReturnValue);
+            SetMethodResult(text);
+            return await Task.FromResult(text);
         }
 
         /// <summary>
@@ -239,7 +273,11 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// <returns></returns>
         public async Task AsyncMethodWithoutReturnValue()
         {
-            await Task.CompletedTask;
+            Trace.TraceInformation("Running...");
+            await Task.Delay(3000);
+
+            var text = nameof(AsyncMethodWithoutReturnValue);
+            SetMethodResult(text);
         }
 
         /// <summary>
@@ -248,6 +286,8 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// <returns></returns>
         public ExampleUsingObjects MethodUsingCommandObject()
         {
+            var text = nameof(ExampleUsingObjects);
+            SetMethodResult(text);
             return new();
         }
 
@@ -257,6 +297,8 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// <returns></returns>
         public ExampleUsingCollections MethodUsingAnotherCommandObject()
         {
+            var text = nameof(ExampleUsingCollections);
+            SetMethodResult(text);
             return new();
         }
 
@@ -267,7 +309,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         }
 
         /// <summary>
-        /// This method will thrown an exception when clicked
+        /// This method will throw an exception when clicked
         /// </summary>
         /// <returns></returns>
         public ExampleUsingCollections MethodThatThrowsAnException()
