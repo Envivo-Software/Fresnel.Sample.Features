@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
+﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
 using System;
 using System.Collections.Generic;
@@ -14,15 +14,17 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
 
         public Guid Guid { get; set; }
 
-        public IEnumerable<string> StringEnumerable { get; set; }
+        public ICollection<string> StringCollection { get; set; } = new List<string>();
 
-        public string[] StringArray { get; set; }
+        public IEnumerable<string> StringEnumerable { get; set; } = new string[0];
 
-        public IEnumerable<int> IntEnumerable { get; set; }
+        public string[] StringArray { get; set; } = new string[0];
 
-        public int[] IntArray { get; set; }
+        public IEnumerable<int> IntEnumerable { get; set; } = new int[0];
 
-        public Dictionary<int,string> DictionaryOfStrings { get; set; }
+        public int[] IntArray { get; set; } = new int[0];
+
+        public Dictionary<int, string> DictionaryOfStrings { get; set; } = new();
 
     }
 }
