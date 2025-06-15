@@ -10,6 +10,16 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
         private readonly Random _Random = new();
         private readonly CalendarFactory _CalendarFactory;
 
+        private readonly string[] _Colors = [
+            "#e81416",
+            "#ffa500",
+            "#faeb36",
+            "#79c314",
+            "#487de7",
+            "#4b369d",
+            "#70369d",
+        ];
+
         public ChartDemoFactory(CalendarFactory calendarFactory)
         {
             _CalendarFactory = calendarFactory;
@@ -25,7 +35,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
 
                 LineChart = CreateLineChart(daysInOneYear),
                 ColumnChart = CreateColumnChart(daysInOneYear),
-                BarChart = CreateBarChart(daysInOneYear),
+                BarChart = CreateBarChart(),
                 BubbleChart = CreateBubbleChart(daysInOneYear),
                 TreeMapChart = CreateTreeMapChart(daysInOneYear),
                 GaugeChart = CreateGaugeChart(),
@@ -52,9 +62,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
             return chartData;
         }
 
-        private ChartData CreateBarChart(int[] daysInOneYear)
+        private ChartData CreateBarChart()
         {
             var randomNumFunc = (int i) => (int)(_Random.NextDouble() * i);
+            var monthsInOneYear = Enumerable.Range(1, 12).ToArray();
 
             var chartData = new ChartData
             {
@@ -62,7 +73,8 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
                 ChartType = "Bar",
                 Series =
                 [
-                    CreateDataSeries("2020", daysInOneYear, randomNumFunc),
+                    CreateDataSeries("2020", monthsInOneYear, randomNumFunc),
+                    CreateDataSeries("2021", monthsInOneYear, randomNumFunc)
                 ]
             };
             return chartData;
@@ -72,32 +84,44 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
         {
             var randomNumFunc = (int i) => (int)(_Random.NextDouble() * i);
 
-            var points =
-                daysInOneYear
-                .Take(90)
-                .Select(d => new ChartData.DataPoint
-                {
-                    Id = Guid.NewGuid(),
-                    XValue = d,
-                    YValue = randomNumFunc(d),
-                    Size = d
-                })
-                .ToArray();
-
-            var series = new ChartData.DataSeries
-            {
-                Id = Guid.NewGuid(),
-                SeriesName = "2020",
-                Points = points
-            };
-
             var chartData = new ChartData
             {
                 Id = Guid.NewGuid(),
                 ChartType = "Bubble",
-                Series = [series]
+                Series = [
+                    CreateBubbleChartDataSeries("2021", daysInOneYear, randomNumFunc),
+                    CreateBubbleChartDataSeries("2022", daysInOneYear, randomNumFunc),
+                    CreateBubbleChartDataSeries("2023", daysInOneYear, randomNumFunc)
+                ]
             };
             return chartData;
+
+            IChartData.IDataSeries CreateBubbleChartDataSeries(string seriesName, int[] daysInOneYear, Func<int, int> randomNumFunc)
+            {
+                var dataPoints =
+                    daysInOneYear
+                    .Select(d => new ChartData.DataPoint
+                    {
+                        Id = Guid.NewGuid(),
+                        XValue = d,
+                        YValue = randomNumFunc(d),
+                        PointName = $"Day {d}",
+                        Size = d,
+                        HexColour = GetRandomColour()
+                    })
+                    .OrderBy(d => d.Id)
+                    .Take(15)
+                    .ToArray();
+
+                var result = new ChartData.DataSeries
+                {
+                    Id = Guid.NewGuid(),
+                    SeriesName = seriesName,
+                    Points = dataPoints,
+                    HexColour = GetRandomColour()
+                };
+                return result;
+            }
         }
 
         private ChartData CreateColumnChart(int[] daysInOneYear)
@@ -175,7 +199,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
             return chartData;
         }
 
-        private static ChartData.DataSeries CreateDataSeries(string seriesName, int[] xValues, Func<int, int> randomNumFunc)
+        private ChartData.DataSeries CreateDataSeries(string seriesName, int[] xValues, Func<int, int> randomNumFunc)
         {
             var dataPoints =
                 xValues
@@ -191,9 +215,16 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
             {
                 Id = Guid.NewGuid(),
                 SeriesName = seriesName,
-                Points = dataPoints
+                Points = dataPoints,
+                HexColour = GetRandomColour()
             };
             return result;
         }
+
+        private string GetRandomColour()
+        {
+            return _Colors[_Random.Next(_Colors.Length - 1)];
+        }
+
     }
 }
