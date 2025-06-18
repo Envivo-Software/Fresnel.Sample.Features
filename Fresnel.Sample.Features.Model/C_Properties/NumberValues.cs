@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
+﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
 using Envivo.Fresnel.ModelAttributes;
 using System;
@@ -75,6 +75,21 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
             get { return _IntValue; }
             set { _IntValue = value; }
         }
+
+        /// <summary>
+        /// This is a Number with a range of -30 and +180.
+        /// </summary>
+        [Range(-30, 180, ErrorMessage = "Please provide a value between -30 and +180")]
+        [UI(preferredControl: UiControlType.Range)]
+        public int IntSliderWithRange { get; set; }
+
+        [Display(GroupName = "Decimal Points")]
+        /// <summary>
+        /// This is a Number with a range of -1 to 1.
+        /// </summary>
+        [Range(-1, 1, ErrorMessage = "Please provide a value between -1 and +1")]
+        [UI(preferredControl: UiControlType.Range)]
+        public double DoubleSliderWithRange { get; set; }
 
         /// <summary>
         /// This is a Float number
