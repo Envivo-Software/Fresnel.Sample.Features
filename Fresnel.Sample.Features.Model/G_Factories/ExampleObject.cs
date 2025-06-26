@@ -1,6 +1,7 @@
-// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
+﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
 using Envivo.Fresnel.ModelAttributes;
+using Envivo.Fresnel.ModelTypes.Interfaces;
 using Envivo.Fresnel.Sample.Features.Model.D_Enums;
 using System;
 using System.Collections.Generic;
@@ -11,7 +12,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.G_Factories
     /// <summary>
     /// This object is created by it's associated Factory
     /// </summary>
-    public class ExampleObject
+    public class ExampleObject : IEntity
     {
         [Key]
         public Guid Id { get; set; }
@@ -54,6 +55,6 @@ namespace Envivo.Fresnel.Sample.Features.Model.G_Factories
         /// </summary>
         [AllowedOperations(canModify: false)]
         [Relationship(RelationshipType.Owns)]
-        public ICollection<ExampleObjectChild> A_Collection { get; set; } = new List<ExampleObjectChild>();
+        public ICollection<ExampleObjectChild> A_Collection { get; set; } = [];
     }
 }

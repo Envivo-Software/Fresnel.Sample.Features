@@ -1,11 +1,12 @@
-// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
+﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
+using Envivo.Fresnel.ModelTypes;
 using Envivo.Fresnel.ModelTypes.Interfaces;
 using System;
 
 namespace Envivo.Fresnel.Sample.Features.Model.G_Factories
 {
-   
+
     public class ExampleObjectFactory : IFactory<ExampleObject>
     {
         /// <summary>
@@ -38,7 +39,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.G_Factories
                     Id = Guid.NewGuid(),
                     Name = $"Item no {i}",
                     Description = $"Created by {this.GetType().Name}",
-                    Parent = newObj
+                    Parent = EntityReference<ExampleObject>.From(newObj)
                 });
             }
 
