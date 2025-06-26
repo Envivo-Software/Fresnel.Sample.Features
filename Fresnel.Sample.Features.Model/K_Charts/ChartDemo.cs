@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using Envivo.Fresnel.ModelAttributes;
 using Envivo.Fresnel.ModelTypes.Interfaces;
 
@@ -22,5 +23,30 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
         public IChartData GaugeChart { get; internal set; }
 
         public IChartData TreeMapChart { get; internal set; }
+
+        /// <summary>
+        /// This allows collections of charts can be displayed together
+        /// </summary>
+        [AllowedOperations(canAdd: false, canModify: false)]
+        [Collection(
+            canExpandRows: true,
+            visibleColumnNames: [nameof(EmbeddedChart.ChartType)])]
+        public ICollection<EmbeddedChart> Charts { get; internal set; }
+    }
+
+    [Visible(isVisibleInLibrary: false)]
+    public class EmbeddedChart
+    {
+        public Guid Id { get; set; }
+
+        public string ChartType => Chart?.ChartType;
+
+        [UI(renderOption: UiRenderOption.InlineExpanded)]
+        public IChartData Chart { get; internal set; }
+
+        public override string ToString()
+        {
+            return ChartType;
+        }
     }
 }

@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using Envivo.Fresnel.ModelTypes;
 using Envivo.Fresnel.ModelTypes.Interfaces;
@@ -41,6 +42,22 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
                 GaugeChart = CreateGaugeChart(),
                 Calendar = _CalendarFactory.Create(),
             };
+
+            result.Charts =
+                new List<IChartData>
+                {
+                    result.LineChart,
+                    result.ColumnChart,
+                    result.BarChart,
+                    result.BubbleChart,
+                    result.GaugeChart
+                }
+                .Select(c => new EmbeddedChart
+                {
+                    Id = Guid.NewGuid(),
+                    Chart = c
+                })
+                .ToList();
 
             return result;
         }
