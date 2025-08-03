@@ -12,6 +12,8 @@ namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
     {
         public IEnumerable<SaveableEntity> Build()
         {
+            var startDate = DateTime.Now.AddDays(-25);
+
             var results =
                 Enumerable.Range(1, 50)
                 .Select(i => new SaveableEntity
@@ -19,7 +21,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
                     Id = Guid.NewGuid(),
                     Name = $"{nameof(SaveableEntity)} {i}",
                     Description = $"This is the description for item {i}",
-                    CreatedAt = DateTime.Now.AddMilliseconds(i)
+                    CreatedAt = startDate.AddDays(-i)
                 })
                 .ToList();
 
