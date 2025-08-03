@@ -1,4 +1,5 @@
 ﻿using Envivo.Fresnel.ModelAttributes;
+using Envivo.Fresnel.ModelTypes;
 using Envivo.Fresnel.ModelTypes.Interfaces;
 using System;
 using System.Collections.Generic;
@@ -22,7 +23,14 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.ValueObjects
 
         [Relationship(RelationshipType.Owns)]
         [UI(renderOption: UiRenderOption.InlineExpanded)]
+        [Collection(addMethodName: nameof(AddPayment))]
         public ICollection<Payment> Payments { get; set; } = new List<Payment>();
+
+        public void AddPayment(Payment payment)
+        {
+            payment.Customer = AggregateReference<ExampleCustomer>.From(this);
+            Payments.Add(payment);
+        }
 
         public override string ToString()
         {
