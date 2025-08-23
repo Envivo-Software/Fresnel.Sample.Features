@@ -8,13 +8,13 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
     /// <summary>
     /// A set of properties that are not supported in the UI
     /// </summary>
-    public class UnsupportedPropertyTypes
+    public class PartiallySupportedPropertyTypes
     {
         public Guid Id { get; set; }
 
         public Guid Guid { get; set; }
 
-        public ICollection<string> StringCollection { get; set; } = new List<string>();
+        public ICollection<string> StringCollection { get; set; } = new List<string>() { "1", "2", "3"};
 
         public IEnumerable<string> StringEnumerable { get; set; } = new string[0];
 
