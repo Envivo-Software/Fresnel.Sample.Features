@@ -306,6 +306,8 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         public void MethodWithoutDescription()
 #pragma warning restore CS1591 // Missing XML comment for publicly visible type or member
         {
+            var text = nameof(MethodWithoutDescription);
+            SetMethodResult(text);
         }
 
         /// <summary>
