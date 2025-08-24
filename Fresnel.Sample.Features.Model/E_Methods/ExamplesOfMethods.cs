@@ -11,6 +11,7 @@ using Envivo.Fresnel.ModelTypes.Interfaces;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics;
 using Envivo.Fresnel.Sample.Features.Model.D_Enums;
 using Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands;
+using Envivo.Fresnel.Sample.Features.Model.G_Factories;
 using Envivo.Fresnel.Sample.Features.Model.H_Queries;
 
 namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
@@ -317,6 +318,25 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         public ExampleUsingCollections MethodThatThrowsAnException()
         {
             throw new ApplicationException("This is a forced exception");
+        }
+
+        /// <summary>
+        /// This method has user parameters, but also accepts a dependency.
+        /// The dependency is injected automatically.
+        /// </summary>
+        public ExampleBasicObject MethodWithAutomaticDependencies
+        (
+            BasicObjectFactory basicObjectFactory,
+            string name,
+            string description
+        )
+        {
+            var result = basicObjectFactory.Create(name, description);
+
+            var text = nameof(MethodWithAutomaticDependencies);
+            SetMethodResult(text);
+
+            return result;
         }
     }
 }
