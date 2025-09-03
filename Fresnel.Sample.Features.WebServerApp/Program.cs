@@ -18,6 +18,10 @@ builder.AddFresnel(opt =>
     builder.Services.AddLogging();
 
     builder.Services.AddModelDependencies();
+
+    //Swagger:
+    builder.Services.AddEndpointsApiExplorer();
+    builder.Services.AddSwaggerGen();
 });
 
 var app = builder.Build();
@@ -34,6 +38,14 @@ var demoInitialiser = app.Services.GetService<DemoInitialiser>();
 if (demoInitialiser != null)
 {
     await demoInitialiser.SetupDemoDataAsync();
+}
+
+app.MapRestEndpoints();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
 }
 
 await app.RunAsync();
