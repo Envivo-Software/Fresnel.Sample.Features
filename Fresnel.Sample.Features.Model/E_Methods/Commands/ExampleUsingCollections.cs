@@ -7,6 +7,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
 {
@@ -17,11 +18,17 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
     public class ExampleUsingCollections :
         ICommandObject,
         ICommandObject<ExamplesOfMethods, string>,
+        ICommandObjectSetup<ExamplesOfMethods>,
         IValueObject
     {
         public Guid Id { get; set; }
 
-        public ExampleUsingCollections()
+        /// <summary>
+        /// This example shows how the Command can be pre-configured from a related domain object
+        /// </summary>
+        /// <param name="context"></param>
+        /// <returns></returns>
+        public Task SetupAsync(ExamplesOfMethods context)
         {
             for (var i = 1; i <= 10; i++)
             {
@@ -31,9 +38,12 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
                     Name = $"Item {i:00}"
                 });
             }
+
+            return Task.CompletedTask;
         }
 
         [AllowedOperations(canAdd: false, canRemove: false, canClear: false)]
+        [Visible(false)]
         public ICollection<ExampleBasicObject> AllAvailableObjects { get; } = new List<ExampleBasicObject>();
 
         /// <summary>
