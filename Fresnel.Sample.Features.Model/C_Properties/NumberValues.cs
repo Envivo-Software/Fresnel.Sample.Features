@@ -91,6 +91,14 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
         [UI(preferredControl: UiControlType.Range)]
         public double DoubleSliderWithRange { get; set; }
 
+        [Display(GroupName = "Decimal Points")]
+        /// <summary>
+        /// This is a Number with a range of 0.1 and 0.9.
+        /// </summary>
+        [Range(0.1, 0.9, ErrorMessage = "Please provide a value between 0.1 and 0.9")]
+        [UI(preferredControl: UiControlType.Range)]
+        public double SilderWithFractionalRange { get; set; }
+
         /// <summary>
         /// This is a Float number
         /// </summary>
