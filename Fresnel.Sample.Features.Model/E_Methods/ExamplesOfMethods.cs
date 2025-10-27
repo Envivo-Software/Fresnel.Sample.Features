@@ -282,25 +282,27 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         }
 
         /// <summary>
-        /// This method returns an ICommandObject, which presents itself as a dialog
+        /// This method uses an ICommandObject, which presents itself as a dialog
         /// </summary>
+        /// <remarks>This is an example of delegating logic using double-dispatch</remarks>
         /// <returns></returns>
-        public ExampleUsingObjects MethodUsingCommandObject()
+        public void MethodUsingCommandObject(ExampleUsingObjects command)
         {
+            command.Execute(this);
             var text = nameof(ExampleUsingObjects);
             SetMethodResult(text);
-            return new();
         }
 
         /// <summary>
-        /// This method returns another ICommandObject, which presents itself as a dialog
+        /// This method uses another ICommandObject, which presents itself as a dialog
         /// </summary>
+        /// <remarks>This is an example of delegating logic using double-dispatch</remarks>
         /// <returns></returns>
-        public ExampleUsingCollections MethodUsingAnotherCommandObject()
+        public void MethodUsingAnotherCommandObject(ExampleUsingCollections command)
         {
+            command.Execute(this);
             var text = nameof(ExampleUsingCollections);
             SetMethodResult(text);
-            return new();
         }
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member
