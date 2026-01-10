@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using Envivo.Fresnel.ModelAttributes;
+﻿using Envivo.Fresnel.ModelAttributes;
 using Envivo.Fresnel.ModelTypes.Interfaces;
+using System;
+using System.Collections.Generic;
 
 namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
 {

@@ -1,13 +1,8 @@
-// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
+// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
-using Envivo.Fresnel.ModelAttributes;
-using Envivo.Fresnel.ModelTypes;
 using Envivo.Fresnel.ModelTypes.Interfaces;
-using Envivo.Fresnel.Sample.Features.Model.H_Queries;
 using System;
-using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
-using System.Text.Json.Serialization;
 
 namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Aggregates
 {

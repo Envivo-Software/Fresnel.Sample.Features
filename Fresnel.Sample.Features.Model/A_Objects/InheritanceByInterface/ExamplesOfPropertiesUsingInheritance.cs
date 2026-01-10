@@ -1,8 +1,8 @@
-﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
+﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
+using Envivo.Fresnel.ModelAttributes;
 using System;
 using System.Collections.Generic;
-using Envivo.Fresnel.ModelAttributes;
 
 namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.InheritanceByInterface
 {

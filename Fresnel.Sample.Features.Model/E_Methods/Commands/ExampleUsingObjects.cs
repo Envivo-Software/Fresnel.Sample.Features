@@ -1,4 +1,4 @@
-// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
+// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
 using Envivo.Fresnel.ModelAttributes;
 using Envivo.Fresnel.ModelTypes.Interfaces;
@@ -33,6 +33,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
         }
 
         [AllowedOperations(canAdd: false, canRemove: false, canClear: false)]
+        [Visible(false)]
         public ICollection<ExampleBasicObject> AllAvailableObjects { get; } = new List<ExampleBasicObject>();
 
         /// <summary>
