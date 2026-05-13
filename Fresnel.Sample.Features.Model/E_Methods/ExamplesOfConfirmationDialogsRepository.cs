@@ -1,8 +1,8 @@
-﻿using Envivo.Fresnel.ModelTypes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+﻿using Envivo.Fresnel.ModelTypes.Persistence;
+using Envivo.Fresnel.ModelTypes.Persistence.Classes;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
@@ -16,9 +16,9 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
             await _InMemoryRepository.DeleteAsync(aggregateRoot);
         }
 
-        public IQueryable<ExamplesOfConfirmationDialogs> GetQuery()
+        public Task<QueryResult<ExamplesOfConfirmationDialogs>> GetResultsAsync(QueryFilter<ExamplesOfConfirmationDialogs> queryFilter, CancellationToken cancellationToken = default)
         {
-            return _InMemoryRepository.GetQuery();
+            return _InMemoryRepository.GetResultsAsync(queryFilter, cancellationToken);
         }
 
         public async Task<ExamplesOfConfirmationDialogs> LoadAsync(Guid id)

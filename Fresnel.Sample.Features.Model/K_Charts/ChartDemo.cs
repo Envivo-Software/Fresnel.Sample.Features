@@ -1,5 +1,6 @@
 ﻿using Envivo.Fresnel.ModelAttributes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Temporal;
+using Envivo.Fresnel.ModelTypes.Visuals;
 using System;
 using System.Collections.Generic;
 

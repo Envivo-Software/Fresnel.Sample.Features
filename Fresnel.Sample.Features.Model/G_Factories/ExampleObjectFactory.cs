@@ -1,7 +1,7 @@
 ﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
-using Envivo.Fresnel.ModelTypes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Services;
+using Envivo.Fresnel.ModelTypes.Structural.Classes;
 using System;
 
 namespace Envivo.Fresnel.Sample.Features.Model.G_Factories

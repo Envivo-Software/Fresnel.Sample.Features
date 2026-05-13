@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
 using Envivo.Fresnel.ModelAttributes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Commands;
+using Envivo.Fresnel.ModelTypes.Structural;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics;
 using System;
 using System.Collections.Generic;
@@ -17,11 +18,23 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
     /// </summary>
     public class ExampleUsingCollections :
         ICommandObject,
-        ICommandObject<ExamplesOfMethods, string>,
+        ICommandFunction<ExamplesOfMethods, string>,
         ICommandObjectSetup<ExamplesOfMethods>,
         IValueObject
     {
         public Guid Id { get; set; }
+
+        public ExampleUsingCollections()
+        {
+            for (var i = 1; i <= 10; i++)
+            {
+                AllAvailableObjects.Add(new ExampleBasicObject
+                {
+                    Id = Guid.NewGuid(),
+                    Name = $"Item {i:00}"
+                });
+            }
+        }
 
         /// <summary>
         /// This example shows how the Command can be pre-configured from a related domain object
@@ -30,6 +43,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
         /// <returns></returns>
         public Task SetupAsync(ExamplesOfMethods context)
         {
+            AllAvailableObjects.Clear();
             for (var i = 1; i <= 10; i++)
             {
                 AllAvailableObjects.Add(new ExampleBasicObject

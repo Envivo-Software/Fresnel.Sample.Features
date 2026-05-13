@@ -1,7 +1,8 @@
 ﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
 using Envivo.Fresnel.ModelAttributes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Persistence;
+using Envivo.Fresnel.ModelTypes.Services;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics;
 using Envivo.Fresnel.Sample.Features.Model.D_Enums;
 using Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands;
@@ -303,6 +304,17 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
             command.Execute(this);
             var text = nameof(ExampleUsingCollections);
             SetMethodResult(text);
+        }
+
+        /// <summary>
+        /// This method allows a Command Object to be initialsed before opening
+        /// </summary>
+        /// <returns></returns>
+        public async Task<ExampleUsingCollections> MethodReturningCommandObjectAsync()
+        {
+            var result = new ExampleUsingCollections();
+            await result.SetupAsync(this);
+            return result;
         }
 
 #pragma warning disable CS1591 // Missing XML comment for publicly visible type or member

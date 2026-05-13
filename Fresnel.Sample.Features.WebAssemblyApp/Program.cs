@@ -14,6 +14,7 @@ builder.AddFresnel(opt =>
     .WithFeature(Feature.UI_DoodleMode, FeatureState.On)
     .WithFeature(Feature.UI_UserFeedback, FeatureState.On)
     .WithFeature(Feature.UI_DataCharts, FeatureState.On)
+    .WithFeature(Feature.RemoteServer, FeatureState.On)
     .WithDefaultFileLogging()
     .WithSessionConfig((config, services) =>
     {
@@ -24,6 +25,16 @@ builder.AddFresnel(opt =>
     ;
 
     builder.Services.AddModelDependencies();
+});
+
+builder.Services.AddScoped(sp =>
+{
+    var client = new HttpClient
+    {
+        BaseAddress = new Uri(builder.HostEnvironment.BaseAddress),
+        Timeout = TimeSpan.FromMinutes(15)
+    };
+    return client;
 });
 
 var host = builder.Build();

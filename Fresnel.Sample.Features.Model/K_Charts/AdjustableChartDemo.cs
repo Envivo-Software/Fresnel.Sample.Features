@@ -1,6 +1,6 @@
 ﻿using Envivo.Fresnel.ModelAttributes;
-using Envivo.Fresnel.ModelTypes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Visuals;
+using Envivo.Fresnel.ModelTypes.Visuals.Classes;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;

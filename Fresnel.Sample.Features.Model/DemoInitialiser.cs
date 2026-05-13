@@ -1,4 +1,6 @@
-﻿using Envivo.Fresnel.ModelTypes.Interfaces;
+﻿using Envivo.Fresnel.ModelTypes.Persistence;
+using Envivo.Fresnel.ModelTypes.Services;
+using Envivo.Fresnel.Sample.Features.Model.A_Objects.Aggregates;
 using Envivo.Fresnel.Sample.Features.Model.I_Repositories;
 using System;
 using System.Collections.Generic;
@@ -52,20 +54,29 @@ namespace Envivo.Fresnel.Sample.Features.Model
 
         public async Task SetupDemoDataAsync()
         {
-            if (!_ExampleAggregateRootRepository.GetQuery().Any())
+            if (!await HasAnyAsync(_ExampleAggregateRootRepository))
                 await SaveToRepo(_ExampleAggregateRootRepository, _DemoExampleAggregateRootsBuilder.Build());
 
-            if (!_ExampleOfNestedObjectsRepository.GetQuery().Any())
+            if (!await HasAnyAsync(_ExampleOfNestedObjectsRepository))
                 await SaveToRepo(_ExampleOfNestedObjectsRepository, _DemoExampleOfNestedObjectsBuilder.Build());
 
-            if (!_SaveableEntityRepository.GetQuery().Any())
+            if (!await HasAnyAsync(_SaveableEntityRepository))
                 await SaveToRepo(_SaveableEntityRepository, _DemoSaveableEntitiesBuilder.Build());
 
-            if (!_SaveableAggregateRootRepository.GetQuery().Any())
-                await SaveToRepo(_SaveableAggregateRootRepository, _DemoSaveableAggregateRootsBuilder.Build());
+            if (!await HasAnyAsync(_SaveableAggregateRootRepository))
+                await SaveToRepo(_SaveableAggregateRootRepository, await _DemoSaveableAggregateRootsBuilder.BuildAsync());
 
-            if (!_ExamplesOfEagerLoadedPropertiesRepository.GetQuery().Any())
-                await SaveToRepo(_ExamplesOfEagerLoadedPropertiesRepository, _DemoExamplesOfEagerLoadedPropertiesBuilder.Build());
+            if (!await HasAnyAsync(_ExamplesOfEagerLoadedPropertiesRepository))
+                await SaveToRepo(_ExamplesOfEagerLoadedPropertiesRepository, await _DemoExamplesOfEagerLoadedPropertiesBuilder.BuildAsync());
+        }
+
+        private async Task<bool> HasAnyAsync<T>(IRepository<T> repository)
+            where T : class
+        {
+            var queryFilter = new QueryFilter<T>(pageSize: 100);
+            var resultsPage = await repository.GetResultsAsync(queryFilter);
+
+            return resultsPage.Items.Any();
         }
 
         private async Task SaveToRepo<T>(IRepository<T> repo, IEnumerable<T> items)

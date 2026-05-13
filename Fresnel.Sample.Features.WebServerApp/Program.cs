@@ -2,8 +2,12 @@
 using Envivo.Fresnel.Features;
 using Envivo.Fresnel.Sample.Features.Model;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics;
+using Envivo.Fresnel.UI.Blazor.Telemetry;
+using OpenTelemetry.Trace;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddResponseCompression();
 
 builder.AddFresnel(opt =>
 {
@@ -12,19 +16,33 @@ builder.AddFresnel(opt =>
     .WithFeature(Feature.UI_DoodleMode, FeatureState.On)
     .WithFeature(Feature.UI_UserFeedback, FeatureState.On)
     .WithFeature(Feature.UI_DataCharts, FeatureState.On)
+    .WithFeature(Feature.Telemetry, FeatureState.On)
+    .WithFeature(Feature.WebServer_RestApi, FeatureState.On)
     .WithDefaultFileLogging()
     ;
 
     builder.Services.AddLogging();
 
-    builder.Services.AddModelDependencies();
+    builder.Services
+        .AddOpenTelemetry()
+        .WithTracing(builder =>
+        {
+            builder.AddSource(ActivityFactory.SourceNames);
+            builder.AddAspNetCoreInstrumentation();
+            builder.AddConsoleExporter(op =>
+            {
+                op.Targets =
+                    OpenTelemetry.Exporter.ConsoleExporterOutputTargets.Debug |
+                    OpenTelemetry.Exporter.ConsoleExporterOutputTargets.Console;
+            });
+        });
 
-    //Swagger:
-    builder.Services.AddEndpointsApiExplorer();
-    builder.Services.AddSwaggerGen();
+    builder.Services.AddModelDependencies();
 });
 
 var app = builder.Build();
+
+app.UseResponseCompression();
 
 app.UseFresnel();
 
@@ -38,14 +56,6 @@ var demoInitialiser = app.Services.GetService<DemoInitialiser>();
 if (demoInitialiser != null)
 {
     await demoInitialiser.SetupDemoDataAsync();
-}
-
-app.MapRestEndpoints();
-
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
 }
 
 await app.RunAsync();

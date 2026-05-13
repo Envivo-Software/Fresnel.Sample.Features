@@ -1,7 +1,8 @@
 ﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
 using Envivo.Fresnel.ModelAttributes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Structural;
+using Envivo.Fresnel.ModelTypes.Persistence;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
@@ -39,7 +40,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.NestedObjects
         /// <summary>
         /// This takes you to level 2
         /// </summary>
-        [UI(UiRenderOption.InlineSimple)]
+        [UI(UiRenderOption.InlineExpanded)]
         [Relationship(RelationshipType.Owns)]
         [JsonInclude]
         public NestedLevel2 Level2 { get; internal set; }

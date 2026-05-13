@@ -1,11 +1,11 @@
 ﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
-using Envivo.Fresnel.ModelTypes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Persistence;
+using Envivo.Fresnel.ModelTypes.Persistence.Classes;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
@@ -26,9 +26,9 @@ namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
         }
 
         /// <inheritdoc/>
-        public IQueryable<ExampleImmutableObject> GetQuery()
+        public Task<QueryResult<ExampleImmutableObject>> GetResultsAsync(QueryFilter<ExampleImmutableObject> queryFilter, CancellationToken cancellationToken = default)
         {
-            return _InMemoryRepository.GetQuery();
+            return _InMemoryRepository.GetResultsAsync(queryFilter, cancellationToken);
         }
 
         /// <inheritdoc/>

@@ -1,5 +1,6 @@
 ﻿using Envivo.Fresnel.ModelAttributes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Structural;
+using Envivo.Fresnel.ModelTypes.Persistence;
 using System;
 using System.ComponentModel.DataAnnotations;
 

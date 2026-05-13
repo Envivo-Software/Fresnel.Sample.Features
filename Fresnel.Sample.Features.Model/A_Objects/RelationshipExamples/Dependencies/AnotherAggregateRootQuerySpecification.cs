@@ -1,10 +1,9 @@
 // SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Persistence;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.Aggregates;
 using Envivo.Fresnel.Sample.Features.Model.I_Repositories;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples.Dependencies
@@ -20,7 +19,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples.De
 
         public async Task<IEnumerable<ExampleAggregateRoot>> GetResultsAsync()
         {
-            return await Task.FromResult(_AnotherAggregateRootRepository.GetQuery().AsEnumerable());
+            var queryFilter = new QueryFilter<ExampleAggregateRoot>(pageSize: 100);
+            var resultsPage = await _AnotherAggregateRootRepository.GetResultsAsync(queryFilter);
+
+            return resultsPage.Items;
         }
 
         public async Task<IEnumerable<ExampleAggregateRoot>> GetResultsAsync(ExamplesOfOnDemandProperties requestor)
@@ -31,7 +33,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples.De
                 // Execute custom filtering here
             }
 
-            return await Task.FromResult(_AnotherAggregateRootRepository.GetQuery().AsEnumerable());
+            var queryFilter = new QueryFilter<ExampleAggregateRoot>(pageSize: 100);
+            var resultsPage = await _AnotherAggregateRootRepository.GetResultsAsync(queryFilter);
+
+            return resultsPage.Items;
         }
     }
 }

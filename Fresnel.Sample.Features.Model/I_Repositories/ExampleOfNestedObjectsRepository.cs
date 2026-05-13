@@ -1,11 +1,11 @@
 ﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
-using Envivo.Fresnel.ModelTypes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Persistence;
+using Envivo.Fresnel.ModelTypes.Persistence.Classes;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.NestedObjects;
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
@@ -13,7 +13,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
     /// <summary>
     /// An example of a simple in-memory Repository that uses custom filtering
     /// </summary>
-    public class ExampleOfNestedObjectsRepository : IRepository<ExampleOfNestedObjects>, IPagedFiltering<ExampleOfNestedObjects>
+    public class ExampleOfNestedObjectsRepository : IRepository<ExampleOfNestedObjects>
     {
         private readonly InMemoryRepository<ExampleOfNestedObjects> _InMemoryRepository = new();
 
@@ -26,17 +26,9 @@ namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
         }
 
         /// <inheritdoc/>
-        public IQueryable<ExampleOfNestedObjects> GetQuery()
+        public Task<QueryResult<ExampleOfNestedObjects>> GetResultsAsync(QueryFilter<ExampleOfNestedObjects> queryFilter, CancellationToken cancellationToken = default)
         {
-            return _InMemoryRepository.GetQuery();
-        }
-
-        /// <inheritdoc/>
-        public async Task<(IEnumerable<ExampleOfNestedObjects>, int)> GetResultsPageAsync(IQueryFilter queryFilter)
-        {
-            // TODO: Use Dynamic Linq to parse the IQueryFilter, and apply it to the collection
-            dynamic result = (GetQuery().AsEnumerable(), GetQuery().Count());
-            return await Task.FromResult(result);
+            return _InMemoryRepository.GetResultsAsync(queryFilter, cancellationToken);
         }
 
         /// <inheritdoc/>

@@ -1,6 +1,6 @@
 // SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Persistence;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics;
 using System;
 using System.Collections.Generic;
@@ -28,6 +28,16 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
         }
 
         public async Task<IEnumerable<ExampleBasicObject>> GetResultsAsync(ExampleUsingObjects context)
+        {
+            var result =
+                context.AllAvailableObjects
+                .Except(new[] { context.SelectionA })
+                .OrderBy(a => a.Name)
+                .ToList();
+            return await Task.FromResult(result.AsEnumerable());
+        }
+
+        public async Task<IEnumerable<ExampleBasicObject>> GetResultsAsync(ExampleUsingAsync context)
         {
             var result =
                 context.AllAvailableObjects

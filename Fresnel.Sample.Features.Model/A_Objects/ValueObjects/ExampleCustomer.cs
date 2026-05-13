@@ -1,6 +1,7 @@
 ﻿using Envivo.Fresnel.ModelAttributes;
-using Envivo.Fresnel.ModelTypes;
-using Envivo.Fresnel.ModelTypes.Interfaces;
+using Envivo.Fresnel.ModelTypes.Structural;
+using Envivo.Fresnel.ModelTypes.Persistence;
+using Envivo.Fresnel.ModelTypes.Structural.Classes;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
