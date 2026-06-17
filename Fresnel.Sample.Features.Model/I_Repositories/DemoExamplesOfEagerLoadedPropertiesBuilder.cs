@@ -48,13 +48,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
 
         private static AggregateReference<ExampleAggregateRoot> CreateAggregateReference(ExampleAggregateRoot e)
         {
-            return new AggregateReference<ExampleAggregateRoot>
-            {
-                Id = Guid.NewGuid(),
-                AggregateId = e.Id,
-                Description = e.Name,
-                TypeName = typeof(ExampleAggregateRoot).FullName,
-            };
+            return new AggregateReference<ExampleAggregateRoot>(e);
         }
     }
 }

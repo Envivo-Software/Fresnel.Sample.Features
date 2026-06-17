@@ -10,7 +10,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples
     public class AssociatedObject : IEntity
     {
         /// <inheritdoc/>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public string? Property1 { get; set; }
 

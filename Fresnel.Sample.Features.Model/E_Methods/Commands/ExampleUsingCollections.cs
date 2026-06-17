@@ -22,7 +22,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
         ICommandObjectSetup<ExamplesOfMethods>,
         IValueObject
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public ExampleUsingCollections()
         {

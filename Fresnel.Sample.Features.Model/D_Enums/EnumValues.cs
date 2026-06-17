@@ -41,7 +41,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.D_Enums
         /// <summary>
         /// The unique Id for this entity
         /// </summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This enum will be shown as a drop-down list.

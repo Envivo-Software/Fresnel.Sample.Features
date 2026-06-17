@@ -15,7 +15,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// <summary>
         /// The unique Id for this entity
         /// </summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// A read-only string property

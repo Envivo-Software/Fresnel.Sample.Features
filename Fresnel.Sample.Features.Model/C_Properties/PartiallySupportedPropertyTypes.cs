@@ -10,7 +10,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
     /// </summary>
     public class PartiallySupportedPropertyTypes
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public Guid Guid { get; set; }
 

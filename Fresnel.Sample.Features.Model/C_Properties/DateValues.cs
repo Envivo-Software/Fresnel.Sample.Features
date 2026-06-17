@@ -15,7 +15,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
         /// <summary>
         /// The unique Id for this entity
         /// </summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This is an unformatted Date/Time.
@@ -82,5 +82,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
         /// This is the new DateOnly type, and will be editable using an appropriate editor
         /// </summary>
         public DateOnly DateOnly { get; set; }
+
+        /// <summary>
+        /// This is the new DateTimeOffset type, and will be editable using an appropriate editor
+        /// </summary>
+        public DateTimeOffset DateTimeOffset { get; set; }
     }
 }

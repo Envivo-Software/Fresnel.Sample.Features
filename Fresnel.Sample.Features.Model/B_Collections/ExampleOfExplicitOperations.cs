@@ -15,7 +15,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.B_Collections
         /// <summary>
         /// The unique Id for this entity
         /// </summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This collection allows adding new items, linking existing items, and removing items

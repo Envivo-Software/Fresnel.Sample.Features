@@ -4,6 +4,7 @@ using Envivo.Fresnel.ModelTypes.Persistence;
 using Envivo.Fresnel.Sample.Features.Model.A_Objects.Aggregates;
 using Envivo.Fresnel.Sample.Features.Model.I_Repositories;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples.Dependencies
@@ -17,10 +18,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples.De
             _AnotherAggregateRootRepository = anotherAggregateRootRepository;
         }
 
-        public async Task<IEnumerable<ExampleAggregateRoot>> GetResultsAsync()
+        public async Task<IEnumerable<ExampleAggregateRoot>> GetResultsAsync(CancellationToken cancellationToken = default)
         {
             var queryFilter = new QueryFilter<ExampleAggregateRoot>(pageSize: 100);
-            var resultsPage = await _AnotherAggregateRootRepository.GetResultsAsync(queryFilter);
+            var resultsPage = await _AnotherAggregateRootRepository.GetResultsAsync(queryFilter, cancellationToken);
 
             return resultsPage.Items;
         }

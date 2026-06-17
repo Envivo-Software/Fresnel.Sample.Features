@@ -11,7 +11,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics
     public class ExampleWithCustomNames : IEntity
     {
         /// <inheritdoc/>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public bool A_Boolean { get; set; }
 

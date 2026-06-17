@@ -17,7 +17,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.H_Queries
     {
         /// <inheritdoc/>
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This property allows selection using a selection dialog, using the 'Link' button

@@ -12,7 +12,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.ValueObjects
     public class Payment : IValueObject, IPersistable
     {
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         [ConcurrencyCheck]
         public long Version { get; set; }

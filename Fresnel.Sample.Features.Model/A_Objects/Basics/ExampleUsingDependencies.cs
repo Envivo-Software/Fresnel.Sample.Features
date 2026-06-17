@@ -32,7 +32,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics
         /// The unique Id for this entity
         /// </summary>
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         ///

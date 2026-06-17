@@ -21,7 +21,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.NestedObjects
 
         /// <inheritdoc/>
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <inheritdoc/>
         [ConcurrencyCheck]

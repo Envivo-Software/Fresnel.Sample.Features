@@ -23,7 +23,12 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
         private int _Max_X_Value = 180;
         private int _Max_Y_Value = 5000;
 
-        public Guid Id { get; set; }
+        public AdjustableChartDemo()
+        {
+            UpdateChart();
+        }
+
+        public Guid Id { get; init; }
 
         [UI(preferredControl: UiControlType.Range)]
         [Range(0, 365)]

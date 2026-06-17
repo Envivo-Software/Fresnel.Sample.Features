@@ -15,7 +15,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
     {
         /// <inheritdoc/>
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <inheritdoc/>
         [ConcurrencyCheck] 

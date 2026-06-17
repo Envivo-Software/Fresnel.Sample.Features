@@ -31,7 +31,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.B_Collections
         /// <summary>
         /// The unique Id for this entity
         /// </summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         [UI(UiRenderOption.InlineExpanded)]
         [AllowedOperations(canCreate: false, canAdd: false, canRemove: false)]

@@ -11,7 +11,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.G_Factories
     public class ExampleObjectChild : IValueObject
     {
         /// <inheritdoc/>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// The name of this value object

@@ -10,7 +10,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.NestedObjects
     public class NestedLevel3 : IEntity
     {
         /// <inheritdoc/>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
 
         /// <summary>

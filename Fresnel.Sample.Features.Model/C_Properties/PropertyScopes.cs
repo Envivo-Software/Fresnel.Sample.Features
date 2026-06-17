@@ -6,7 +6,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
 {
     public class PropertyScopes
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public string? PublicGetterAndPublicSetter { get; set; }
 

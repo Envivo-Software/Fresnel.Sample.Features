@@ -47,13 +47,8 @@ namespace Envivo.Fresnel.Sample.Features.Model.I_Repositories
 
                     AssociatedAggregates =
                         aggregateResultsPage.Items
-                        .Select(e => new AggregateReference<ExampleAggregateRoot>
-                        {
-                            Id = Guid.NewGuid(),
-                            AggregateId = e.Id,
-                            Description = e.Name,
-                            TypeName = typeof(ExampleAggregateRoot).FullName,
-                        }).ToList()
+                        .Select(e => new AggregateReference<ExampleAggregateRoot>(e))
+                        .ToList()
                 })
                 .ToList();
 

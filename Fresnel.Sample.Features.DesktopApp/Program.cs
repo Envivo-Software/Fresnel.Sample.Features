@@ -1,20 +1,35 @@
-﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2025 Envivo Software
+﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
-using System;
-using System.Threading;
-using System.Windows.Forms;
 using Envivo.Fresnel.Bootstrap.WinForms;
 using Envivo.Fresnel.Features;
 using Envivo.Fresnel.Sample.Features.Model;
 using Envivo.Fresnel.Sample.Features.Model.G_Factories;
+using Envivo.Fresnel.UI.Blazor.Telemetry;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using OpenTelemetry;
+using OpenTelemetry.Trace;
+using System;
+using System.Threading;
+using System.Windows.Forms;
 
 // WinForms needs STA:
 Thread.CurrentThread.SetApartmentState(ApartmentState.Unknown);
 Thread.CurrentThread.SetApartmentState(ApartmentState.STA);
 
 ApplicationConfiguration.Initialize();
+
+var tracerProvider =
+    Sdk
+    .CreateTracerProviderBuilder()
+    .AddSource(ActivityFactory.SourceNames)
+    .AddConsoleExporter(op =>
+    {
+        op.Targets =
+            OpenTelemetry.Exporter.ConsoleExporterOutputTargets.Debug |
+            OpenTelemetry.Exporter.ConsoleExporterOutputTargets.Console;
+    })
+    .Build();
 
 var builder = new HostApplicationBuilder(args);
 
@@ -23,8 +38,12 @@ builder.AddFresnel(opt =>
     opt
     .WithModelAssemblyFrom<ExampleObject>()
     .WithFeature(Feature.UI_DoodleMode, FeatureState.Off)
+    //.WithFeature(Feature.UI_PanZoom, FeatureState.On)
     .WithFeature(Feature.UI_UserFeedback, FeatureState.On)
     .WithFeature(Feature.UI_DataCharts, FeatureState.On)
+    .WithFeature(Feature.UI_ErrorDetailsOpenedAutomatically, FeatureState.On)
+    .WithFeature(Feature.UI_ErrorExceptionsIncludeStackTraces, FeatureState.On)
+    .WithFeature(Feature.Telemetry, FeatureState.On)
     .WithDefaultFileLogging()
     ;
 
@@ -42,5 +61,5 @@ if (demoInitialiser != null)
     await demoInitialiser.SetupDemoDataAsync();
 }
 
-var mainForm = host.Services.GetService<BlazorWinForm>() ?? throw new NullReferenceException();
+var mainForm = host.Services.GetRequiredService<BlazorWinForm>();
 Application.Run(mainForm);

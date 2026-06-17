@@ -10,7 +10,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.J_Services
     /// </summary>
     public class ExampleOfInjectedDependencies : IEntity
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This service is injected, and will not appear in the UI

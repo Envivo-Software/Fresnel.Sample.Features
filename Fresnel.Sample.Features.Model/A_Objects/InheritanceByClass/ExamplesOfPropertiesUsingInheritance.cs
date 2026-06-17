@@ -12,7 +12,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.InheritanceByClass
     public class ExamplesOfPropertiesUsingInheritance
     {
         /// <inheritdoc/>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This property allows concrete objects to be created within in

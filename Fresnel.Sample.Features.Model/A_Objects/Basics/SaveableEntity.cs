@@ -13,7 +13,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics
     {
         /// <inheritdoc/>
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// The name of this object

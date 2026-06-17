@@ -14,7 +14,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Aggregates
     {
         /// <inheritdoc/>
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <inheritdoc/>
         [ConcurrencyCheck]

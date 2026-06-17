@@ -5,13 +5,14 @@ using Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
 {
     public class SetB_QuerySpecification : IQuerySpecification<ExampleBasicObject>
     {
-        public async Task<IEnumerable<ExampleBasicObject>> GetResultsAsync()
+        public async Task<IEnumerable<ExampleBasicObject>> GetResultsAsync(CancellationToken cancellationToken = default)
         {
             return await Task.FromResult(Array.Empty<ExampleBasicObject>().AsEnumerable());
         }

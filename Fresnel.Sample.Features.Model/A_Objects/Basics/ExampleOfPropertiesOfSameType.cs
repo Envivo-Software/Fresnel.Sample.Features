@@ -15,7 +15,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics
         /// The unique Id for this entity
         /// </summary>
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public ExampleBasicObject BasicObject1 { get; set; } =
             new()

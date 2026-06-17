@@ -34,7 +34,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// <summary>
         /// The unique Id for this entity
         /// </summary>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// The value set by one of these methods

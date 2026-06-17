@@ -9,7 +9,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples
     public class ExamplesOfRelationships : IEntity
     {
         /// <inheritdoc/>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This object will appear on a separate tab, and is not editable inline.

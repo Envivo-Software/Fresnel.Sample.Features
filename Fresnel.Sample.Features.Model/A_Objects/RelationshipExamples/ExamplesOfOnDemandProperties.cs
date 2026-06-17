@@ -16,7 +16,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples
     public class ExamplesOfOnDemandProperties : IEntity
     {
         /// <inheritdoc/>
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This collection appears inline. Because it is read using a Query, the collection cannot be modified directly.

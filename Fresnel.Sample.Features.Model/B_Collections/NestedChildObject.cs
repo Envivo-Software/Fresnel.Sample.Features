@@ -19,7 +19,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.B_Collections
         /// The [Key] attribute
         /// </summary>
         [Key]
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// The name of this object

@@ -20,7 +20,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
         ICommandObjectAsync<ExamplesOfMethods>,
         IValueObject
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public ExampleUsingAsync()
         {

@@ -10,7 +10,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.InheritanceByClass
     /// </summary>
     public abstract class AbstractObject
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         /// <summary>
         /// This property is hidden in the UI, and all sub-classes

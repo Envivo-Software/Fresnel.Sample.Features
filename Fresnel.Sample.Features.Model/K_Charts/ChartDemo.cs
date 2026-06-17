@@ -6,10 +6,10 @@ using System.Collections.Generic;
 
 namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
 {
-    [UiExplorer(preferredSize: UiExplorerSize.Maximised)]
+    [UiExplorer(preferredSize: UiExplorerSize.FullScreen)]
     public class ChartDemo
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public IChartData LineChart { get; internal set; }
 
@@ -38,7 +38,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
     [Visible(isVisibleInLibrary: false)]
     public class EmbeddedChart
     {
-        public Guid Id { get; set; }
+        public Guid Id { get; init; }
 
         public string ChartType => Chart?.ChartType;
 

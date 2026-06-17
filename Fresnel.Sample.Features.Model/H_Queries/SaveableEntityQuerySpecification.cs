@@ -7,6 +7,7 @@ using Envivo.Fresnel.Sample.Features.Model.B_Collections;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.H_Queries
@@ -28,12 +29,12 @@ namespace Envivo.Fresnel.Sample.Features.Model.H_Queries
                 .ToList();
         }
 
-        public async Task<IEnumerable<SaveableEntity>> GetResultsAsync()
+        public async Task<IEnumerable<SaveableEntity>> GetResultsAsync(CancellationToken cancellationToken = default)
         {
             return await Task.FromResult(_SaveableEntities.AsEnumerable());
         }
 
-        public async Task<IEnumerable<SaveableEntity>> GetResultsAsync(ExampleOfCollectionProperties requestor)
+        public async Task<IEnumerable<SaveableEntity>> GetResultsAsync(ExampleOfCollectionProperties requestor, CancellationToken cancellationToken = default)
         {
             // Here we may use the requestor as part of the query clause:
             if (requestor != null)
