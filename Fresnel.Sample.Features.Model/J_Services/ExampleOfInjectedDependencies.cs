@@ -2,11 +2,12 @@
 // SPDX-License-Identifier: Apache-2.0
 using Envivo.Fresnel.ModelTypes.Structural;
 using System;
+using System.Threading.Tasks;
 
 namespace Envivo.Fresnel.Sample.Features.Model.J_Services
 {
     /// <summary>
-    /// This object has a Domain Service automatically injected into it
+    /// This object has an Application Service automatically injected into it
     /// </summary>
     public class ExampleOfInjectedDependencies : IEntity
     {
@@ -15,15 +16,15 @@ namespace Envivo.Fresnel.Sample.Features.Model.J_Services
         /// <summary>
         /// This service is injected, and will not appear in the UI
         /// </summary>
-        public ExampleDomainService DomainService { get; set; }
+        public ExampleApplicationService InjectedService { get; set; }
 
         /// <summary>
         /// Invokes a method using the injected Domain Service
         /// </summary>
         /// <returns></returns>
-        public string? InvokeService()
+        public Task<string?> InvokeService()
         {
-            return DomainService?.DownloadFile();
+            return InjectedService?.DownloadFile();
         }
     }
 }
