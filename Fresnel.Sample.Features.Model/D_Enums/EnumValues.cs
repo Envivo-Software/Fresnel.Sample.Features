@@ -54,6 +54,13 @@ namespace Envivo.Fresnel.Sample.Features.Model.D_Enums
         public CombinationOptions EnumSwitches { get; set; }
 
         /// <summary>
+        /// This enum will be shown as a set of Radio Options
+        /// </summary>
+        [UI(preferredControl: UiControlType.Radio)]
+        [Display(GroupName = "Enum presentation")]
+        public IndividualOptions EnumRadioOptions { get; set; }
+
+        /// <summary>
         /// This enum will be shown as a drop-down list.
         /// The items are restricted (at run-time) using EnumValuesQuerySpecification
         /// </summary>
@@ -62,10 +69,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.D_Enums
         public IndividualOptions EnumValueDropDown { get; set; }
 
         /// <summary>
-        /// This enum will be shown as a set of Radio Options
+        /// This enum will be shown as a set of Button Options
         /// </summary>
         [Display(GroupName = "Enum presentation")]
-        [UI(preferredControl: UiControlType.Radio)]
-        public IndividualOptions EnumRadioOptions { get; set; }
+        [UI(preferredControl: UiControlType.Button)]
+        public IndividualOptions EnumButtonOptions { get; set; }
     }
 }
