@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects
     /// Contains various examples of Domain Objects and how they behave
     /// </summary>
     [DisplayName("Objects")]
-    [VisualIdentifier(HtmlColour ="orange")]
+    [VisualIdentifier(htmlColour: "orange")]
     internal class NamespaceDoc
     {
     }

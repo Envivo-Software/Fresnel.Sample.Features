@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.G_Factories
     /// Contains an example of objects that are created using Factories
     /// </summary>
     [DisplayName("Factories")]
-    [VisualIdentifier(HtmlColour = "Violet")]
+    [VisualIdentifier(htmlColour: "Violet")]
     internal class NamespaceDoc
     {
     }

@@ -5,7 +5,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
     /// <summary>
     /// Contains various examples of Command objects and how they behave
     /// </summary>
-    [VisualIdentifier(HtmlColour = "DarkBlue")]
+    [VisualIdentifier(htmlColour: "DarkBlue")]
     internal class NamespaceDoc
     {
     }

@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.InheritanceByClass
     /// Contains examples of Class Inheritance and how it is displayed in the UI
     /// </summary>
     [DisplayName("Class Inheritance")]
-    [VisualIdentifier(HtmlColour ="orange")]
+    [VisualIdentifier(htmlColour: "orange")]
     internal class NamespaceDoc
     {
     }

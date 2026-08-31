@@ -25,7 +25,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics
         /// <summary>
         /// The name of this object. This becomes read-only after saving.
         /// </summary>
-        [Persistence(IsImmutable = true)]
+        [Persistence(isImmutable: true)]
         public string? Name { get; set; }
 
         /// <summary>
@@ -36,13 +36,13 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Basics
         /// <summary>
         /// Another editable property. This becomes read-only after saving.
         /// </summary>
-        [Persistence(IsImmutable = true)]
+        [Persistence(isImmutable: true)]
         public DateTime? DateAndTime { get; set; } = DateTime.Now;
 
         /// <summary>
         /// An editable enum. This becomes read-only after saving.
         /// </summary>
-        [Persistence(IsImmutable = true)]
+        [Persistence(isImmutable: true)]
         public CombinationOptions? EnumValues { get; set; }
 
         /// <inheritdoc/>

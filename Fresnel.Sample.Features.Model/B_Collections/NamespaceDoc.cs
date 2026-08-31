@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.B_Collections
     /// Contains various examples of Domain Collections and how they behave
     /// </summary>
     [DisplayName("Collections")]
-    [VisualIdentifier(HtmlColour = "DodgerBlue")]
+    [VisualIdentifier(htmlColour: "DodgerBlue")]
     internal class NamespaceDoc
     {
     }

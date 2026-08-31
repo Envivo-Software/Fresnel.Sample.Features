@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
     /// Contains various examples of Class Properties and how they behave
     /// </summary>
     [DisplayName("Properties")]
-    [VisualIdentifier(HtmlColour = "MediumSeaGreen")]
+    [VisualIdentifier(htmlColour: "MediumSeaGreen")]
     internal class NamespaceDoc
     {
     }

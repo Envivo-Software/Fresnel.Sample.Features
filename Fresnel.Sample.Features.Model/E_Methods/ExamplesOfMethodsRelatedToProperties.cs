@@ -26,7 +26,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// Used to set the string
         /// </summary>
         /// <param name="newValue"></param>
-        [Method(RelatedPropertyName = nameof(A_String))]
+        [Method(relatedPropertyName: nameof(A_String))]
         public void Set_A_String(string newValue)
         {
             A_String = newValue;
@@ -41,7 +41,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// Used to change the object's name
         /// </summary>
         /// <param name="newName"></param>
-        [Method(RelatedPropertyName = nameof(An_Object))]
+        [Method(relatedPropertyName: nameof(An_Object))]
         public void Set_BasicObject_Name(string newName)
         {
             An_Object.Name = newName;
@@ -56,7 +56,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
         /// Used to add a new item to the collection
         /// </summary>
         /// <returns></returns>
-        [Method(RelatedPropertyName = nameof(An_Object_Collection))]
+        [Method(relatedPropertyName: nameof(An_Object_Collection))]
         public ExampleBasicObject AddAnotherItemToCollection()
         {
             var newItem = new ExampleBasicObject();

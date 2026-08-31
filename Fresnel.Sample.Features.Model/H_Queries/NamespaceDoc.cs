@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.H_Queries
     /// Contains various examples of Queries and how they are used
     /// </summary>
     [DisplayName("Queries")]
-    [VisualIdentifier(HtmlColour = "LightGray")]
+    [VisualIdentifier(htmlColour: "LightGray")]
     internal class NamespaceDoc
     {
     }

@@ -42,13 +42,13 @@ namespace Envivo.Fresnel.Sample.Features.Model
                 ;
 
             ConfigureClass<SaveableAggregateRoot>()
-                .WithAttributes(new VisualIdentifierAttribute { IconHtml = "<i class=\"bi bi-stack\"></i>", HtmlColour = "#DD0000" })
+                .WithAttributes(new VisualIdentifierAttribute(iconHtml: "<i class=\"bi bi-stack\"></i>", htmlColour: "#DD0000"))
                 .Property(o => o.Id, new KeyAttribute())
                 .Property(o => o.Version, new ConcurrencyCheckAttribute())
                 ;
 
             ConfigureClass<SaveableEntity>()
-                .WithAttributes(new VisualIdentifierAttribute { IconHtml = "<i class=\"bi bi-layers-half\"></i>", HtmlColour = "#DF0000" })
+                .WithAttributes(new VisualIdentifierAttribute(iconHtml: "<i class=\"bi  bi-layers-half\"></i>", htmlColour: "#DF0000"))
                 .Property(o => o.Id, new KeyAttribute())
                 .Property(o => o.CreatedAt, new DefaultValueAttribute(typeof(DateTimeValueProvider)))
                 ;

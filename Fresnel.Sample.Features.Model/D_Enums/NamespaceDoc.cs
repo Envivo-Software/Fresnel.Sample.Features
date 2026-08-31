@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.D_Enums
     /// Contains various examples of Enum properties
     /// </summary>
     [DisplayName("Enums")]
-    [VisualIdentifier(HtmlColour = "Gray")]
+    [VisualIdentifier(htmlColour: "Gray")]
     internal class NamespaceDoc
     {
     }

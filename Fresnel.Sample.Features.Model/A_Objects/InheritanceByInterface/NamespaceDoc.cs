@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.InheritanceByInterface
     /// Contains examples of Interface Inheritance and how it is displayed in the UI
     /// </summary>
     [DisplayName("Interface Inheritance")]
-    [VisualIdentifier(HtmlColour ="orange")]
+    [VisualIdentifier(htmlColour: "orange")]
     internal class NamespaceDoc
     {
     }

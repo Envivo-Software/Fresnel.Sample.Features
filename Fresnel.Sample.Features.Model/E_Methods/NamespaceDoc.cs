@@ -7,7 +7,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods
     /// Contains various examples of Methods and how they behave
     /// </summary>
     [DisplayName("Methods")]
-    [VisualIdentifier(HtmlColour = "SlateBlue")]
+    [VisualIdentifier(htmlColour: "SlateBlue")]
     internal class NamespaceDoc
     {
     }

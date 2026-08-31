@@ -8,7 +8,7 @@
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Envivo.Fresnel.ModelAttributes" Version="2.8.0" />
+    <PackageReference Include="Envivo.Fresnel.ModelAttributes" Version="3.0.0" />
     <PackageReference Include="Envivo.Fresnel.ModelTypes" Version="3.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="8.0.0" />
   </ItemGroup>

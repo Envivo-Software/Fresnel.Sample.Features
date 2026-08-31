@@ -27,9 +27,9 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.NestedObjects
         /// This takes you to level 3
         /// </summary>
         [UI(UiRenderOption.InlineExpanded)]
-        [Collection(CanExpandRows = true)]
+        [Collection(canExpandRows: true)]
         [Relationship(RelationshipType.Owns)]
-        public ICollection<NestedLevel3> Level3Items { get; private set; } = new List<NestedLevel3>();
+        public ICollection<NestedLevel3> Level3Items { get; private set; } = [];
 
         [Relationship(RelationshipType.OwnedBy)]
         public ExampleOfNestedObjects Parent { get; set; }

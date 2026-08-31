@@ -39,12 +39,14 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.Aggregates
         /// A collection of references to other entities
         /// </summary>
         [Relationship(RelationshipType.Has)]
+        [Collection(canExpandRows: true)]
         public ICollection<SaveableEntity> AssociatedEntities { get; set; } = new List<SaveableEntity>();
 
         /// <summary>
         /// A collection of references to other aggregates
         /// </summary>
         [Relationship(RelationshipType.Has)]
+        [Collection(canExpandRows: true)]
         public ICollection<AggregateReference<ExampleAggregateRoot>> AssociatedAggregates { get; set; } = new List<AggregateReference<ExampleAggregateRoot>>();
 
         /// <summary>
