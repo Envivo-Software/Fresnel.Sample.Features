@@ -55,6 +55,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.G_Factories
         /// </summary>
         [AllowedOperations(canModify: false)]
         [Relationship(RelationshipType.Owns)]
+        [Collection(canExpandRows: true)]
         public ICollection<ExampleObjectChild> A_Collection { get; set; } = [];
     }
 }
