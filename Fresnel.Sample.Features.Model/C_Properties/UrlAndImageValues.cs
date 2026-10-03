@@ -32,5 +32,11 @@ namespace Envivo.Fresnel.Sample.Features.Model.C_Properties
         /// </summary>
         [UI(preferredControl: UiControlType.Image)]
         public string? ImagePath { get; set; }
+
+        /// <summary>
+        /// Displays the given Base64 image
+        /// </summary>
+        [UI(preferredControl: UiControlType.Image)]
+        public string? ImageAsBase64 { get; set; }
     }
 }
