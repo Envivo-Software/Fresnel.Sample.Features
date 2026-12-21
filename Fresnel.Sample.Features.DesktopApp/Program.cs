@@ -38,13 +38,20 @@ builder.AddFresnel(opt =>
     opt
     .WithModelAssemblyFrom<ExampleObject>()
     .WithFeature(Feature.UI_DoodleMode, FeatureState.Off)
-    //.WithFeature(Feature.UI_PanZoom, FeatureState.On)
     .WithFeature(Feature.UI_UserFeedback, FeatureState.On)
     .WithFeature(Feature.UI_DataCharts, FeatureState.On)
     .WithFeature(Feature.UI_ErrorDetailsOpenedAutomatically, FeatureState.On)
     .WithFeature(Feature.UI_ErrorExceptionsIncludeStackTraces, FeatureState.On)
+    .WithFeature(Feature.UI_ErrorExceptionsIncludeInternalFrames, FeatureState.On)
+    .WithFeature(Feature.UI_Ontology_Explorer, FeatureState.On)
+    .WithFeature(Feature.Persistence_AutoSave, FeatureState.On)
     .WithFeature(Feature.Telemetry, FeatureState.On)
     .WithDefaultFileLogging()
+
+    .WithSessionConfig((sc, sp) =>
+    {
+        sc.StartWithDarkTheme();
+    })
     ;
 
     builder.Services.AddModelDependencies();
