@@ -26,13 +26,18 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
         public IChartData TreeMapChart { get; internal set; }
 
         /// <summary>
-        /// This allows collections of charts can be displayed together
+        /// This collection of charts is displayed inside a table
         /// </summary>
         [AllowedOperations(canAdd: false, canModify: false)]
         [Collection(
             canExpandRows: true,
             visibleColumnNames: [nameof(EmbeddedChart.ChartType)])]
-        public ICollection<EmbeddedChart> Charts { get; internal set; }
+        public ICollection<EmbeddedChart> CollectionOfCharts { get; internal set; }
+
+        /// <summary>
+        /// This collection of charts is displayed fully expanded
+        /// </summary>
+        public ExpandedCharts ExpandedCharts { get; internal set; }
     }
 
     [Visible(isVisibleInLibrary: false)]

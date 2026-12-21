@@ -44,8 +44,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
                 Calendar = _CalendarFactory.Create(),
             };
 
-            result.Charts =
-                new List<IChartData>
+            var chartsSet = new List<IChartData>
                 {
                     result.LineChart,
                     result.ColumnChart,
@@ -59,6 +58,14 @@ namespace Envivo.Fresnel.Sample.Features.Model.K_Charts
                     Chart = c
                 })
                 .ToList();
+
+            result.CollectionOfCharts = chartsSet;
+
+            result.ExpandedCharts = new()
+            {
+                Id = Guid.NewGuid(),
+                CollectionOfCharts = chartsSet
+            };
 
             return result;
         }
