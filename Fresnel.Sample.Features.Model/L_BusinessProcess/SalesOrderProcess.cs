@@ -1,6 +1,7 @@
 ﻿// SPDX-FileCopyrightText: Copyright (c) 2022-2026 Envivo Software
 // SPDX-License-Identifier: Apache-2.0
 using Envivo.Fresnel.ModelAttributes;
+using Envivo.Fresnel.ModelTypes.Persistence;
 using Envivo.Fresnel.ModelTypes.Rules.Classes;
 using Envivo.Fresnel.ModelTypes.Temporal;
 using Envivo.Fresnel.ModelTypes.Temporal.Classes;
@@ -24,69 +25,127 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
 
         public Guid Id { get; init; }
 
-        public IAudit Audit { get; set; } = new Audit();
+        public IAudit Audit { get; init; } = new Audit();
 
         public string Name => "New sales order";
 
         public string Description => "Process a new sales order from receipt to delivery";
 
-        public IReadOnlyCollection<IStage> Stages { get; init; } = [];
+        public IReadOnlyCollection<IStage> Stages { get; init; }
 
+        /// <summary>
+        /// Falls back to the first stage if none has been set.
+        /// Only null when there are no stages (IProcess requires a non-nullable type).
+        /// </summary>
         public IStage CurrentStage
         {
-            get => _CurrentStage!; set => _CurrentStage = value;
+            get => _CurrentStage ?? Stages.OrderBy(s => s.SequenceOrder).FirstOrDefault()!;
+            set => _CurrentStage = value;
         }
 
         /// <summary>
-        /// <inheritdoc/>
+        /// Completes the current stage (and its steps, in order), then moves to the next incomplete stage.
         /// </summary>
-        public Task<Assertion> AdvanceToNextStageAsync(CancellationToken cancellationToken = default)
+        [VisualIdentifier(htmlColour: "YellowGreen")]
+        public async Task<Assertion> AdvanceToNextStageAsync(CancellationToken cancellationToken = default)
         {
-            var ordered = Stages.OrderBy(s => s.SequenceOrder).ToList();
-            _CurrentStage ??= ordered.FirstOrDefault();
+            if (Stages.Count == 0)
+                return Assertion.Fail(new InvalidOperationException("There are no stages in this process."));
 
-            if (_CurrentStage?.CurrentState != StageState.Completed)
-                return Task.FromResult(Assertion.Fail(new InvalidOperationException("Current stage is not complete.")));
+            var completionCheck = await _CurrentStage.CompleteAsync(cancellationToken);
+            if (completionCheck.HasFailed)
+            {
+                return completionCheck;
+            }
 
-            var next = ordered.FirstOrDefault(s => s.CurrentState != StageState.Completed);
-            if (next == null)
-                return Task.FromResult(Assertion.Fail(new InvalidOperationException("All stages are complete.")));
-
-            _CurrentStage = next;
-            return Task.FromResult(Assertion.Pass);
-        }
-
-        /// <summary>
-        /// <inheritdoc/>
-        /// </summary>
-        public Task<Assertion> MoveToStageAsync(IStage stage, CancellationToken cancellationToken = default)
-        {
-            if (!Stages.Contains(stage))
-                return Task.FromResult(Assertion.Fail(new ArgumentException("Stage does not belong to this process.", nameof(stage))));
-
-            var precedingIncomplete =
-                Stages
+            var next = Stages
                 .OrderBy(s => s.SequenceOrder)
-                .TakeWhile(s => s != stage)
-                .Any(s => s.CurrentState != StageState.Completed);
+                .SkipWhile(s => s != _CurrentStage)
+                .Skip(1)
+                .FirstOrDefault();
 
-            if (precedingIncomplete)
-                return Task.FromResult(Assertion.Fail(new InvalidOperationException("One or more preceding stages are not complete.")));
+            var result = await MoveToStageAsync(next, cancellationToken);
+            return result;
+        }
+
+        /// <summary>
+        /// Tries to complete any incomplete preceding stages, then moves to the given stage.
+        /// If a preceding stage can't be completed, moves there instead so its errors can be fixed.
+        /// </summary>
+        public async Task<Assertion> MoveToStageAsync(IStage stage, CancellationToken cancellationToken = default)
+        {
+            if (stage == null)
+                return Assertion.Fail(new ArgumentException("Stage was not found."));
+
+            if (!Stages.Contains(stage))
+                return Assertion.Fail(new ArgumentException("Stage does not belong to this process.", nameof(stage)));
+
+            var preceding = Stages
+                .OrderBy(s => s.SequenceOrder)
+                .TakeWhile(s => s != stage);
+
+            var completion = await CompleteInOrderAsync(preceding, cancellationToken);
+            if (completion.HasFailed)
+                return completion;
 
             _CurrentStage = stage;
-            return Task.FromResult(Assertion.Pass);
+            return Assertion.Pass;
         }
 
         /// <summary>
         /// <inheritdoc/>
         /// </summary>
-        public Task<Assertion> FinishProcessAsync(CancellationToken cancellationToken = default)
+        public async Task<Assertion> FinishProcessAsync(CancellationToken cancellationToken = default)
         {
-            if (Stages.Any(s => s.CurrentState != StageState.Completed))
-                return Task.FromResult(Assertion.Fail(new InvalidOperationException("Not all stages are complete.")));
+            var completion = await CompleteInOrderAsync(Stages.OrderBy(s => s.SequenceOrder), cancellationToken);
+            if (completion.HasFailed)
+                return completion;
+
+            // Re-check everything: data may have been edited since each stage was completed
+            var result = new[]
+            {
+                await ((IProcess)this).ValidateAllAsync(cancellationToken),
+                Rules().ToAssertion($"Process '{Name}'"),
+            }
+            .Consolidate();
+
+            if (result.HasFailed)
+                return result;
 
             // Consumer logic: create real Aggregates and DomainEvents here
-            return Task.FromResult(Assertion.Pass);
+            return Assertion.Pass;
+        }
+
+        /// <summary>
+        /// Completes any incomplete stages in the given order, stopping at the first failure.
+        /// On failure, the failing stage becomes the current stage.
+        /// </summary>
+        private async Task<Assertion> CompleteInOrderAsync(IEnumerable<IStage> stages, CancellationToken cancellationToken)
+        {
+            foreach (var stage in stages.Where(s => s.CurrentState != StageState.Completed).ToList())
+            {
+                var completion = await stage.CompleteAsync(cancellationToken);
+                if (completion.HasFailed)
+                {
+                    _CurrentStage = stage;
+                    return completion;
+                }
+            }
+
+            return Assertion.Pass;
+        }
+
+        /// <summary>
+        /// Rules that span several Stages.
+        /// </summary>
+        private IEnumerable<(bool IsValid, string Error)> Rules()
+        {
+            var steps = Stages.SelectMany(s => s.Steps).ToList();
+            var order = steps.OfType<RecordOrderStep>().Single();
+            var discounts = steps.OfType<ApplyDiscountsStep>().Single();
+            var confirm = steps.OfType<ConfirmAmountStep>().Single();
+
+            yield return (confirm.ExpectedAmount == order.Subtotal - discounts.DiscountAmount, "Expected amount must equal the order subtotal less discounts");
         }
     }
 
@@ -97,137 +156,94 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
         OnAccount
     }
 
-    // -- Base classes --
-
-    public abstract class ProcessStage : IStage
-    {
-        public IAudit Audit { get; init; } = new Audit();
-        public Guid Id { get; init; }
-        public int SequenceOrder { get; init; }
-        public string Name { get; init; } = string.Empty;
-        public string Description { get; init; } = string.Empty;
-        public IReadOnlyCollection<IStep> Steps { get; init; } = [];
-
-        [UI(preferredControl: UiControlType.Button)]
-        public StageState CurrentState { get; set; }
-
-        /// <summary>Rules for stage-level fields. Steps are validated separately.</summary>
-        protected virtual IEnumerable<(bool IsValid, string Error)> Rules() => [];
-
-        private string[] Errors() => Rules().Where(r => !r.IsValid).Select(r => r.Error).ToArray();
-
-        private Assertion OwnAssertion(string[] errors) =>
-            errors.Length == 0
-                ? Assertion.Pass
-                : Assertion.Fail(new ApplicationException($"Stage '{Name}': {string.Join("; ", errors)}"));
-
-        public async Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
-        {
-            var errors = Errors();
-            var results = new List<Assertion> { OwnAssertion(errors) };
-
-            foreach (var step in Steps.OrderBy(s => s.SequenceOrder))
-                results.Add(await step.ValidateAsync(cancellationToken));
-
-            var ready = errors.Length == 0 && Steps.All(s => s.CurrentState is StepState.Validated or StepState.Completed);
-            if (CurrentState != StageState.Completed)
-                CurrentState = ready ? StageState.Validated : StageState.InProgress;
-
-            return results.ToArray().Consolidate();
-        }
-
-        public async Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
-        {
-            var errors = Errors();
-            if (errors.Length > 0)
-                return OwnAssertion(errors);
-
-            var results = new List<Assertion>();
-            foreach (var step in Steps.OrderBy(s => s.SequenceOrder))
-            {
-                results.Add(await step.CompleteAsync(cancellationToken));
-                if (step.CurrentState != StepState.Completed)
-                    break; // Honour sequence order: don't complete later steps past a failure
-            }
-
-            if (Steps.All(s => s.CurrentState == StepState.Completed))
-                CurrentState = StageState.Completed;
-
-            return results.Count == 0 ? Assertion.Pass : results.ToArray().Consolidate();
-        }
-    }
-
-    public abstract class ProcessStep : IStep
-    {
-        public IAudit Audit { get; set; } = new Audit();
-        public Guid Id { get; init; }
-        public int SequenceOrder { get; init; }
-        public string Name { get; init; } = string.Empty;
-        public string Description { get; init; } = string.Empty;
-
-        [UI(preferredControl: UiControlType.Button)]
-        public StepState CurrentState { get; set; }
-
-        protected abstract IEnumerable<(bool IsValid, string Error)> Rules();
-
-        public Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult(Evaluate(StepState.Validated));
-
-        public Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
-            => Task.FromResult(Evaluate(StepState.Completed));
-
-        private Assertion Evaluate(StepState stateOnPass)
-        {
-            var errors = Rules().Where(r => !r.IsValid).Select(r => r.Error).ToArray();
-            if (errors.Length > 0)
-            {
-                if (CurrentState != StepState.Completed)
-                    CurrentState = StepState.InProgress;
-                return Assertion.Fail(new ApplicationException($"Step '{Name}': {string.Join("; ", errors)}"));
-            }
-
-            if (CurrentState != StepState.Completed)
-                CurrentState = stateOnPass;
-            return Assertion.Pass;
-        }
-    }
-
     // -- Stages --
 
-    public class OrderReceivedStage : ProcessStage
+    public class OrderReceivedStage : IStage
     {
+        public Guid Id { get; init; }
+        public IAudit Audit { get; init; } = new Audit();
+        public int SequenceOrder { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+        public IReadOnlyCollection<IStep> Steps { get; init; } //= [];
+
         /// <summary>
         /// The main contact details for the client at this stage.
         /// </summary>
+        [Required]
         public string ContactDetails { get; set; } = string.Empty;
 
         /// <summary>
         /// The type of business the client operates in.
         /// </summary>
+        [Required]
         public string BusinessType { get; set; } = string.Empty;
 
         /// <summary>
         /// Notes and context gathered during initial client discussions.
         /// </summary>
+        [VisualIdentifier(htmlColour: "pink")]
         public string DiscoveryNotes { get; set; } = string.Empty;
 
-        protected override IEnumerable<(bool IsValid, string Error)> Rules() =>
+        [UI(preferredControl: UiControlType.Button)]
+        public StageState CurrentState { get; set; }
+
+        private IEnumerable<(bool IsValid, string Error)> Rules() =>
         [
             (!string.IsNullOrWhiteSpace(ContactDetails), "Contact details are required"),
             (!string.IsNullOrWhiteSpace(BusinessType), "Business type is required"),
         ];
+
+        public Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
+            => this.EvaluateAsync(Rules(), StageState.Validated, s => CurrentState = s, cancellationToken);
+
+        public Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
+            => this.EvaluateAsync(Rules(), StageState.Completed, s => CurrentState = s, cancellationToken);
     }
 
-    public class PaymentProcessingStage : ProcessStage
+    public class PaymentProcessingStage : IStage
     {
+        public Guid Id { get; init; }
+        public IAudit Audit { get; init; } = new Audit();
+        public int SequenceOrder { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+        public IReadOnlyCollection<IStep> Steps { get; init; } //= [];
+
+        [UI(preferredControl: UiControlType.Button)]
+        public StageState CurrentState { get; protected set; }
+
+        /// <summary>
+        /// Rules that span several Steps in this Stage.
+        /// </summary>
+        private IEnumerable<(bool IsValid, string Error)> Rules()
+        {
+            var confirm = Steps.OfType<ConfirmAmountStep>().Single();
+            var authorise = Steps.OfType<AuthorisePaymentStep>().Single();
+
+            yield return (authorise.Amount == confirm.ActualAmount, "Authorised amount must match the confirmed amount");
+        }
+
+        public Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
+            => this.EvaluateAsync(Rules(), StageState.Validated, s => CurrentState = s, cancellationToken);
+
+        public Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
+            => this.EvaluateAsync(Rules(), StageState.Completed, s => CurrentState = s, cancellationToken);
     }
 
     // -- Steps --
 
-    public class RecordOrderStep : ProcessStep
+    public class RecordOrderStep : IStep
     {
+        public Guid Id { get; init; }
+        public IAudit Audit { get; init; } = new Audit();
+        public int SequenceOrder { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+
         /// <summary>The client's purchase order reference.</summary>
         [Display(GroupName = "Order")]
+        [Required]
         public string PurchaseOrderNumber { get; set; } = string.Empty;
 
         [Display(GroupName = "Order")]
@@ -238,9 +254,11 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
 
         /// <summary>The device model being ordered (e.g. "MFP-4500").</summary>
         [Display(GroupName = "Order details")]
+        [Required]
         public string DeviceModel { get; set; } = string.Empty;
 
         [Display(GroupName = "Order details")]
+        [Range(1, 10000)]
         public int Quantity { get; set; } = 1;
 
         [Display(GroupName = "Order details")]
@@ -248,10 +266,6 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
 
         [Display(GroupName = "Order details")]
         public decimal Subtotal => Quantity * UnitPrice;
-
-        [UI(preferredControl: UiControlType.TextArea)]
-        [Display(GroupName = "Delivery")]
-        public string DeliveryAddress { get; set; } = string.Empty;
 
         /// <summary>
         /// Details of how the devices will be configured for the client.
@@ -274,7 +288,15 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
         [Display(GroupName = "Device details")]
         public string Consumables { get; set; } = string.Empty;
 
-        protected override IEnumerable<(bool IsValid, string Error)> Rules() =>
+        [Display(GroupName = "Delivery")]
+        [UI(preferredControl: UiControlType.TextArea)]
+        [Required]
+        public string DeliveryAddress { get; set; } = string.Empty;
+
+        [UI(preferredControl: UiControlType.Button)]
+        public StepState CurrentState { get; private set; }
+
+        private IEnumerable<(bool IsValid, string Error)> Rules() =>
         [
             (!string.IsNullOrWhiteSpace(PurchaseOrderNumber), "PO number is required"),
             (!string.IsNullOrWhiteSpace(DeviceModel), "Device model is required"),
@@ -283,10 +305,22 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
             (RequestedDeliveryDate == null || RequestedDeliveryDate >= OrderDate, "Delivery date cannot precede order date"),
             (!string.IsNullOrWhiteSpace(DeliveryAddress), "Delivery address is required"),
         ];
+
+        public Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Validated, s => CurrentState = s));
+
+        public Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Completed, s => CurrentState = s));
     }
 
-    public class ApplyDiscountsStep : ProcessStep
+    public class ApplyDiscountsStep : IStep
     {
+        public Guid Id { get; init; }
+        public IAudit Audit { get; init; } = new Audit();
+        public int SequenceOrder { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+
         public string DiscountCode { get; set; } = string.Empty;
 
         public decimal DiscountAmount { get; set; }
@@ -298,17 +332,32 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
         /// <summary>Manager who approved the discount.</summary>
         public string ApprovedBy { get; set; } = string.Empty;
 
-        protected override IEnumerable<(bool IsValid, string Error)> Rules() =>
+        [UI(preferredControl: UiControlType.Button)]
+        public StepState CurrentState { get; private set; }
+
+        private IEnumerable<(bool IsValid, string Error)> Rules() =>
         [
             (DiscountAmount >= 0, "Discount cannot be negative"),
             (DiscountAmount == 0 || !string.IsNullOrWhiteSpace(DiscountCode) || !string.IsNullOrWhiteSpace(Reason), "A discount code or reason is required"),
             (DiscountAmount == 0 || !string.IsNullOrWhiteSpace(ApprovedBy), "Discounts require approval"),
         ];
+
+        public Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Validated, s => CurrentState = s));
+
+        public Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Completed, s => CurrentState = s));
     }
 
-    public class ConfirmAmountStep : ProcessStep
+    public class ConfirmAmountStep : IStep
     {
-        /// <summary>Order subtotal less discounts.</summary>
+        public Guid Id { get; init; }
+        public IAudit Audit { get; init; } = new Audit();
+        public int SequenceOrder { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+
+        /// <summary>Order subtotal less discounts. Checked against the order when the process finishes.</summary>
         public decimal ExpectedAmount { get; set; }
 
         /// <summary>The amount the client has agreed to pay.</summary>
@@ -319,15 +368,30 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
         [UI(preferredControl: UiControlType.TextArea)]
         public string VarianceReason { get; set; } = string.Empty;
 
-        protected override IEnumerable<(bool IsValid, string Error)> Rules() =>
+        [UI(preferredControl: UiControlType.Button)]
+        public StepState CurrentState { get; private set; }
+
+        private IEnumerable<(bool IsValid, string Error)> Rules() =>
         [
             (ExpectedAmount > 0, "Expected amount must be greater than zero"),
             (Variance == 0 || !string.IsNullOrWhiteSpace(VarianceReason), "Explain any variance between expected and actual amounts"),
         ];
+
+        public Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Validated, s => CurrentState = s));
+
+        public Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Completed, s => CurrentState = s));
     }
 
-    public class CapturePaymentStep : ProcessStep
+    public class RecordPaymentDetailsStep : IStep
     {
+        public Guid Id { get; init; }
+        public IAudit Audit { get; init; } = new Audit();
+        public int SequenceOrder { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+
         public PaymentMethod Method { get; set; }
 
         /// <summary>ISO 4217 code, e.g. GBP.</summary>
@@ -347,7 +411,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
         [UI(preferredControl: UiControlType.TextArea)]
         public string BillingAddress { get; set; } = string.Empty;
 
-        protected override IEnumerable<(bool IsValid, string Error)> Rules() =>
+        [UI(preferredControl: UiControlType.Button)]
+        public StepState CurrentState { get; private set; }
+
+        private IEnumerable<(bool IsValid, string Error)> Rules() =>
         [
             (Currency.Length == 3 && Currency.All(char.IsLetter), "Currency must be a 3-letter ISO code"),
             (Method != PaymentMethod.Card || !string.IsNullOrWhiteSpace(CardholderName), "Cardholder name is required"),
@@ -355,10 +422,22 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
             (Method == PaymentMethod.Card || !string.IsNullOrWhiteSpace(PaymentReference), "Payment reference is required"),
             (!string.IsNullOrWhiteSpace(BillingAddress), "Billing address is required"),
         ];
+
+        public Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Validated, s => CurrentState = s));
+
+        public Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Completed, s => CurrentState = s));
     }
 
-    public class AuthorisePaymentStep : ProcessStep
+    public class AuthorisePaymentStep : IStep
     {
+        public Guid Id { get; init; }
+        public IAudit Audit { get; init; } = new Audit();
+        public int SequenceOrder { get; init; }
+        public string Name { get; init; } = string.Empty;
+        public string Description { get; init; } = string.Empty;
+
         /// <summary>Which gateway was used (e.g. "Stripe", "Adyen").</summary>
         public string PaymentGatewayId { get; set; } = string.Empty;
 
@@ -370,7 +449,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
 
         public DateTimeOffset? AuthorisedAt { get; set; }
 
-        protected override IEnumerable<(bool IsValid, string Error)> Rules() =>
+        [UI(preferredControl: UiControlType.Button)]
+        public StepState CurrentState { get; private set; }
+
+        private IEnumerable<(bool IsValid, string Error)> Rules() =>
         [
             (!string.IsNullOrWhiteSpace(PaymentGatewayId), "Payment gateway is required"),
             (Amount > 0, "Amount must be greater than zero"),
@@ -378,5 +460,11 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
             (!string.IsNullOrWhiteSpace(AuthorisationCode), "Authorisation code is required"),
             (AuthorisedAt != null, "Authorisation time is required"),
         ];
+
+        public Task<Assertion> ValidateAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Validated, s => CurrentState = s));
+
+        public Task<Assertion> CompleteAsync(CancellationToken cancellationToken = default)
+            => Task.FromResult(this.Evaluate(Rules(), StepState.Completed, s => CurrentState = s));
     }
 }

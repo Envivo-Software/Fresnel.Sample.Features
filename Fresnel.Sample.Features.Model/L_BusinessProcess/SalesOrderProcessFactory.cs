@@ -9,14 +9,13 @@ using System.Linq;
 
 namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
 {
-
     /// <summary>
     /// Creates sample SalesOrderProcess instances for demonstration and testing.
     /// </summary>
     public class SalesOrderProcessFactory : IFactory<SalesOrderProcess>
     {
         /// <summary>
-        /// Creates a SalesOrderProcess with sample stages, steps, and tasks
+        /// Creates a SalesOrderProcess with sample stages and steps
         /// representing a typical sales order workflow.
         /// </summary>
         public SalesOrderProcess Create()
@@ -27,7 +26,7 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
                 CreatePaymentProcessingStage(),
             };
 
-            var process = new SalesOrderProcess
+            return new SalesOrderProcess
             {
                 Id = Guid.NewGuid(),
                 Audit = new Audit
@@ -36,10 +35,8 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
                     CreatedAt = DateTimeOffset.UtcNow
                 },
                 Stages = stages,
-                CurrentStage = stages.First()
+                CurrentStage = stages.OrderBy(s => s.SequenceOrder).First()
             };
-
-            return process;
         }
 
         private static IStage CreateOrderReceivedStage()
@@ -50,7 +47,6 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
                 SequenceOrder = 1,
                 Name = "Order Received",
                 Description = "Captures information about Order Received",
-                CurrentState = StageState.Pending,
                 Steps =
                 [
                     new RecordOrderStep
@@ -66,44 +62,44 @@ namespace Envivo.Fresnel.Sample.Features.Model.L_BusinessProcess
 
         private static IStage CreatePaymentProcessingStage()
         {
+            IReadOnlyCollection<IStep> steps = [
+                new ApplyDiscountsStep
+                {
+                    Id = Guid.NewGuid(),
+                    SequenceOrder = 1,
+                    Name = "Apply Discounts",
+                    Description = "Record any approved discounts",
+                },
+                new ConfirmAmountStep
+                {
+                    Id = Guid.NewGuid(),
+                    SequenceOrder = 2,
+                    Name = "Confirm Amount",
+                    Description = "Use this section to verify the amounts",
+                },
+                new RecordPaymentDetailsStep
+                {
+                    Id = Guid.NewGuid(),
+                    SequenceOrder = 3,
+                    Name = "Record Payment Details",
+                    Description = "Use this section to capture details about the Payment",
+                },
+                new AuthorisePaymentStep
+                {
+                    Id = Guid.NewGuid(),
+                    SequenceOrder = 4,
+                    Name = "Authorise Payment",
+                    Description = "Use this section to contact the Payment Gateway",
+                },
+            ];
+
             return new PaymentProcessingStage
             {
                 Id = Guid.NewGuid(),
                 SequenceOrder = 2,
                 Name = "Payment Processing",
                 Description = "Captures information about Payment Processing",
-                CurrentState = StageState.Pending,
-                Steps =
-                [
-                    new ApplyDiscountsStep
-                    {
-                        Id = Guid.NewGuid(),
-                        SequenceOrder = 1,
-                        Name = "Apply Discounts",
-                        Description = "Record any approved discounts",
-                    },
-                    new ConfirmAmountStep
-                    {
-                        Id = Guid.NewGuid(),
-                        SequenceOrder = 2,
-                        Name = "Verify total matches",
-                        Description = "Use this section to verify the amounts",
-                    },
-                    new CapturePaymentStep
-                    {
-                        Id = Guid.NewGuid(),
-                        SequenceOrder = 3,
-                        Name = "Capture Payment",
-                        Description = "Use this section to capture details about the Payment",
-                    },
-                    new AuthorisePaymentStep
-                    {
-                        Id = Guid.NewGuid(),
-                        SequenceOrder = 4,
-                        Name = "Authorise Payment",
-                        Description = "Use this section to contact the Payment Gateway",
-                    },
-                ]
+                Steps = steps
             };
         }
     }
