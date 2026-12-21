@@ -53,6 +53,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.E_Methods.Commands
         [AllowedOperations(canAdd: false, canModify: true)]
         public ExampleBasicObject SelectionB { get; set; }
 
+        public string ValueA { get; set; }
+
+        public string ValueB { get; set; }
+
         /// <summary>
         /// Enable the command when SelectionA and SelectionB have values
         /// </summary>
