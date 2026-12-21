@@ -17,5 +17,10 @@ namespace Envivo.Fresnel.Sample.Features.Model.A_Objects.RelationshipExamples
         public int Property2 { get; set; }
 
         public DateTime Property3 { get; set; }
+
+        public override string ToString()
+        {
+            return this.GetType().Name;
+        }
     }
 }
